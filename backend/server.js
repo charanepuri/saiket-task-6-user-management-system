@@ -1,55 +1,98 @@
+// Import packages
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+require("dotenv").config(); // ✅ Load env variables
 
 const app = express();
+
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-// ✅ Connect MongoDB
-mongoose.connect("mongodb+srv://charanepuriteja_db_user:gCUwrtdnflaODUMe@cluster0.ubwsysw.mongodb.net/?appName=Cluster0")
+// ✅ Connect MongoDB (from .env)
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Atlas Connected ✅"))
-  .catch(err => console.log(err));
+  .catch((err) => console.error("MongoDB Error:", err));
 
 // ✅ Schema
 const UserSchema = new mongoose.Schema({
-  name: String,
-  email: String,
-  age: Number
+  name: {
+    type: String,
+    required: true
+  },
+  email: {
+    type: String,
+    required: true
+  },
+  age: {
+    type: Number,
+    required: true
+  }
 });
 
+// Model
 const User = mongoose.model("User", UserSchema);
 
-// GET
+
+// ================= ROUTES ================= //
+
+// ✅ GET all users
 app.get("/api/users", async (req, res) => {
-  const users = await User.find();
-  res.json(users);
+  try {
+    const users = await User.find();
+    res.json(users);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch users" });
+  }
 });
 
-// POST
+
+// ✅ POST create user
 app.post("/api/users", async (req, res) => {
-  const user = new User(req.body);
-  await user.save();
-  res.json(user);
+  try {
+    const user = new User(req.body);
+    await user.save();
+    res.status(201).json(user);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to create user" });
+  }
 });
 
-// PUT
+
+// ✅ PUT update user
 app.put("/api/users/:id", async (req, res) => {
-  await User.findByIdAndUpdate(req.params.id, req.body);
-  res.json({ message: "Updated" });
+  try {
+    await User.findByIdAndUpdate(req.params.id, req.body, {
+      new: true
+    });
+    res.json({ message: "User updated ✅" });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to update user" });
+  }
 });
 
-// DELETE
+
+// ✅ DELETE user
 app.delete("/api/users/:id", async (req, res) => {
-  await User.findByIdAndDelete(req.params.id);
-  res.json({ message: "Deleted" });
+  try {
+    await User.findByIdAndDelete(req.params.id);
+    res.json({ message: "User deleted ❌" });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to delete user" });
+  }
 });
 
-// ROOT
+
+// ✅ ROOT ROUTE
 app.get("/", (req, res) => {
   res.send("Backend running 🚀");
 });
 
-app.listen(5000, () =>
-  console.log("Server running at http://localhost:5000")
-);
+
+// ✅ Start server
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
