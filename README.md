@@ -68,8 +68,22 @@ npm run dev
 
 ## 📎 GitHub
 
-git remote add origin https://github.com/charanepuri/saiket-task-6-user-management-system.git
+https://github.com/charanepuri/saiket-task-6-user-management-system
 
 ---
+
+## 👨‍💻 Author
+
+## **Charan Teja Epuri**
+
+---
+
+## 📢 Internship
+
+This project is part of my internship tasks at SaiKet Systems.
+
+## #SaiKetSystemsJourney #SaiKetExperience #SaiKetProjects
+
+## ⭐ Support
 
 ⭐ If you like this project, give it a star!
